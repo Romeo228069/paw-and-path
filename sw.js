@@ -1,5 +1,5 @@
 /* Macht die App ohne Netz startbar und merkt sich Kacheln, die man schon gesehen hat */
-const SHELL = 'faehrte-app-3';
+const SHELL = 'faehrte-app-4';
 const TILES = 'faehrte-kacheln';
 const API = 'faehrte-antworten';
 const TOURS = 'faehrte-touren';
