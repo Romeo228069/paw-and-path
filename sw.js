@@ -1,18 +1,24 @@
 /* Macht die App ohne Netz startbar und merkt sich Kacheln, die man schon gesehen hat */
-const SHELL = 'faehrte-app-2';
+const SHELL = 'faehrte-app-3';
 const TILES = 'faehrte-kacheln';
 const API = 'faehrte-antworten';
 const TOURS = 'faehrte-touren';
 const MAX = { [TILES]: 1800, [API]: 260 };
 
 const TILE_HOSTS = ['tiles.openfreemap.org', 'tiles.mapterhorn.com', 'tiles.maps.eox.at', 'tile.waymarkedtrails.org'];
-const API_HOSTS = ['api.open-meteo.com', 'api.inaturalist.org', 'de.wikipedia.org', 'en.wikipedia.org', 'www.wikidata.org', 'hiking.waymarkedtrails.org', 'photon.komoot.io', 'services.swpc.noaa.gov'];
+const API_HOSTS = ['api.open-meteo.com', 'api.brightsky.dev', 'api.weather.gov', 'api.inaturalist.org', 'de.wikipedia.org', 'en.wikipedia.org', 'www.wikidata.org', 'hiking.waymarkedtrails.org', 'photon.komoot.io', 'services.swpc.noaa.gov'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(['./', './manifest.webmanifest', './icon.svg', './icon-192.png'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k.startsWith('faehrte-app-') && k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+// Eine Unwetterwarnung angetippt: die laufende Wanderung nach vorn holen
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => (l[0] ? l[0].focus() : self.clients.openWindow('./'))));
 });
 
 let puts = 0;
