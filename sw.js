@@ -3,10 +3,10 @@ const SHELL = 'faehrte-app-7';
 const TILES = 'faehrte-kacheln';
 const API = 'faehrte-antworten';
 const TOURS = 'faehrte-touren';
-// Feste Obergrenze, damit das Gerät nicht vollläuft: gemessen sind es im Schnitt 58 KB je Kachel, also rund 38 MB auf
-// dem Telefon und 80 MB am Rechner. Was am längsten daliegt, geht zuerst. Gespeicherte Touren zählen nicht dazu
+// Feste Obergrenze, damit das Gerät nicht vollläuft: gemessen sind es je nach Gegend 58 bis 80 KB je Kachel, also rund 40 MB auf
+// dem Telefon und 85 MB am Rechner. Was am längsten daliegt, geht zuerst. Gespeicherte Touren zählen nicht dazu
 const SMALL = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
-const MAX = { [TILES]: SMALL ? 650 : 1400, [API]: SMALL ? 90 : 160 };
+const MAX = { [TILES]: SMALL ? 500 : 1100, [API]: SMALL ? 90 : 160 };
 const STEP = { [TILES]: 40, [API]: 12 };
 
 const TILE_HOSTS = ['tiles.openfreemap.org', 'tiles.mapterhorn.com', 'tiles.maps.eox.at', 'tile.waymarkedtrails.org'];
