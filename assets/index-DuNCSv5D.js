@@ -1188,7 +1188,7 @@ r=S(r,vec2(min(cap(q,sh,el,.145,.118),cap(q,el,ha,.118,.098)),17.),.09);r=S(r,ve
 r=S(r,vec2(ell(q-vec3(.27,-.965,.20),vec3(.185,.095,.25)),10.),.05);}
 vec3 t=p-vec3(.50,-.82,-.34);t.xy=rot(-.75)*t.xy;r=S(r,vec2(ell(t,vec3(.36,.16,.17)),17.),.14);
 vec3 k=p-vec3(0,.02,.05);k.yz=rot(-.16)*k.yz;float ring=length(vec2(length(k.xz*vec2(.93,1.))-.440,k.y))-.072;r=U(r,vec2(ring,9.));
-vec3 bib=p-vec3(0,-.02,.505);bib.yz=rot(.17)*bib.yz;float th=tri(bib,.25,.30,.026)-.024;r=S(r,vec2(th,9.),.05);
+vec3 bib=p-vec3(0,-.015,.520);bib.yz=rot(-.06)*bib.yz;float th=tri(bib,.25,.30,.026)-.024;r=S(r,vec2(th,9.),.05);
 return r;}
 float wings(vec3 p){return 9.;}
 #endif
@@ -1203,9 +1203,9 @@ vec2 r=vec2(hd,6.);
 r=S(r,vec2(ell(h-vec3(0,-.135,.50),vec3(.170,.118,.170)),7.),.14);
 r=U(r,vec2(ell(h-vec3(0,-.068,.655),vec3(.070,.050,.044)),8.));
 for(int i=0;i<2;i++){float s=i==0?-1.:1.;vec3 q=h;q.x*=s;vec3 e=q-vec3(.395,.40,-.05);float tw=uEar*(i==0?1.:-.6);e.xy=rot(.30+tw)*e.xy;e.z*=1.75;
-float c=cap(e,vec3(0),vec3(.015,.455,-.10),.245,.050)/1.35;
-r=S(r,vec2(c,e.y>.31+.02*sin(e.x*60.)?10.:6.),.12);
-vec3 ie=e;ie.z/=1.75;float in_=max(cap(e-vec3(.0,.02,.115),vec3(0),vec3(.01,.315,-.075),.158,.030)/1.35,-.0);r=U(r,vec2(in_,12.));}
+float c=cap(e,vec3(-.075,-.02,0),vec3(.045,.485,-.10),.228,.052)/1.35;
+r=S(r,vec2(c,e.y>.35+.02*sin(e.x*60.)?10.:6.),.13);
+vec3 ie=e;ie.z/=1.75;float in_=max(cap(e-vec3(-.026,.05,.112),vec3(-.02,0,0),vec3(.052,.335,-.075),.158,.034)/1.35,-.0);r=U(r,vec2(in_,12.));}
 float b=ell(p-vec3(0,-.56,-.02),vec3(.400,.43,.36));r=S(r,vec2(b,17.),.10);
 for(int i=0;i<2;i++){float s=i==0?-1.:1.;vec3 q=p;q.x*=s;float A=i==0?uArmR:uArmL;
 vec3 sh=vec3(.29,-.44,.15);vec3 d=normalize(vec3(.42+A*.95,-.95+A*1.05,.55-A*.10));vec3 ha=sh+d*.30;
