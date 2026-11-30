@@ -1,9 +1,13 @@
 /* Macht die App ohne Netz startbar und merkt sich Kacheln, die man schon gesehen hat */
-const SHELL = 'faehrte-app-6';
+const SHELL = 'faehrte-app-7';
 const TILES = 'faehrte-kacheln';
 const API = 'faehrte-antworten';
 const TOURS = 'faehrte-touren';
-const MAX = { [TILES]: 1800, [API]: 260 };
+// Feste Obergrenze, damit das Gerät nicht vollläuft: gemessen sind es im Schnitt 58 KB je Kachel, also rund 38 MB auf
+// dem Telefon und 80 MB am Rechner. Was am längsten daliegt, geht zuerst. Gespeicherte Touren zählen nicht dazu
+const SMALL = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
+const MAX = { [TILES]: SMALL ? 650 : 1400, [API]: SMALL ? 90 : 160 };
+const STEP = { [TILES]: 40, [API]: 12 };
 
 const TILE_HOSTS = ['tiles.openfreemap.org', 'tiles.mapterhorn.com', 'tiles.maps.eox.at', 'tile.waymarkedtrails.org'];
 const API_HOSTS = ['api.open-meteo.com', 'api.brightsky.dev', 'api.weather.gov', 'api.inaturalist.org', 'de.wikipedia.org', 'en.wikipedia.org', 'www.wikidata.org', 'hiking.waymarkedtrails.org', 'photon.komoot.io', 'services.swpc.noaa.gov'];
@@ -21,13 +25,14 @@ self.addEventListener('notificationclick', (e) => {
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => (l[0] ? l[0].focus() : self.clients.openWindow('./'))));
 });
 
-let puts = 0;
+const puts = {};
 async function store(name, req, res) {
   // Undurchsichtige Antworten blähen den Speicher auf und lassen sich nicht prüfen
   if (!res.ok || res.type === 'opaque') return;
   const c = await caches.open(name);
   await c.put(req, res);
-  if (++puts % 40 === 0 && MAX[name]) {
+  puts[name] = (puts[name] ?? STEP[name] - 1) + 1;
+  if (MAX[name] && puts[name] % STEP[name] === 0) {
     const keys = await c.keys();
     for (const k of keys.slice(0, Math.max(0, keys.length - MAX[name]))) await c.delete(k);
   }

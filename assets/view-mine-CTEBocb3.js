@@ -1,0 +1,1 @@
+export{o as toRoute}from"./view-route-AONJsdUI.js";
