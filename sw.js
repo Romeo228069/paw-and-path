@@ -1,0 +1,63 @@
+/* Macht die App ohne Netz startbar und merkt sich Kacheln, die man schon gesehen hat */
+const SHELL = 'faehrte-app-2';
+const TILES = 'faehrte-kacheln';
+const API = 'faehrte-antworten';
+const TOURS = 'faehrte-touren';
+const MAX = { [TILES]: 1800, [API]: 260 };
+
+const TILE_HOSTS = ['tiles.openfreemap.org', 'tiles.mapterhorn.com', 'tiles.maps.eox.at', 'tile.waymarkedtrails.org'];
+const API_HOSTS = ['api.open-meteo.com', 'api.inaturalist.org', 'de.wikipedia.org', 'en.wikipedia.org', 'www.wikidata.org', 'hiking.waymarkedtrails.org', 'photon.komoot.io', 'services.swpc.noaa.gov'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(['./', './manifest.webmanifest', './icon.svg', './icon-192.png'])).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k.startsWith('faehrte-app-') && k !== SHELL).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+let puts = 0;
+async function store(name, req, res) {
+  // Undurchsichtige Antworten blähen den Speicher auf und lassen sich nicht prüfen
+  if (!res.ok || res.type === 'opaque') return;
+  const c = await caches.open(name);
+  await c.put(req, res);
+  if (++puts % 40 === 0 && MAX[name]) {
+    const keys = await c.keys();
+    for (const k of keys.slice(0, Math.max(0, keys.length - MAX[name]))) await c.delete(k);
+  }
+}
+const kept = (req) => caches.match(req, { ignoreVary: true });
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    if (req.mode === 'navigate') {
+      e.respondWith(
+        fetch(req)
+          .then((res) => {
+            const copy = res.clone();
+            if (res.ok) e.waitUntil(caches.open(SHELL).then((c) => c.put('./', copy)));
+            return res;
+          })
+          .catch(() => kept('./')),
+      );
+      return;
+    }
+    // Gebaute Dateien tragen ihren Inhalt im Namen und ändern sich nie
+    if (url.pathname.includes('/assets/')) {
+      e.respondWith(kept(req).then((hit) => hit || fetch(req).then((res) => (e.waitUntil(store(SHELL, req, res.clone())), res))));
+      return;
+    }
+    e.respondWith(fetch(req).then((res) => (e.waitUntil(store(SHELL, req, res.clone())), res)).catch(async () => (await kept(req)) || Response.error()));
+    return;
+  }
+  if (TILE_HOSTS.includes(url.hostname)) {
+    e.respondWith(kept(req).then((hit) => hit || fetch(req).then((res) => (e.waitUntil(store(TILES, req, res.clone())), res))));
+    return;
+  }
+  if (API_HOSTS.includes(url.hostname) && req.mode === 'cors') {
+    e.respondWith(fetch(req).then((res) => (e.waitUntil(store(API, req, res.clone())), res)).catch(async () => (await kept(req)) || Response.error()));
+  }
+});
